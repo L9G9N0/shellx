@@ -4,45 +4,53 @@
 
 #include "../include/shell.h"
 #include "../include/parser.h"
+#include "../include/dispatcher.h"
 
 void start_shell(void)
 {
+    char *line = NULL;
+    size_t linecap = 0;
+
     while (1)
     {
         printf("shellx> ");
         fflush(stdout);
-
-        char *line = NULL;
-        size_t linecap = 0;
 
         ssize_t bytes = getline(&line, &linecap, stdin);
 
         if (bytes == -1)
         {
             printf("\nBye!\n");
-            free(line);
-            break;
-        }
-
-        if (strcmp(line, "exit\n") == 0)
-        {
-            printf("Universe Destroyed :)\n");
-            free(line);
             break;
         }
 
         char **tokens = tokenize(line);
 
-        if (tokens != NULL)
+        if (tokens == NULL || tokens[0] == NULL)
         {
-            for (int i = 0; tokens[i] != NULL; i++)
-            {
-                printf("Token[%d] = %s\n", i, tokens[i]);
-            }
-
             free_tokens(tokens);
+            continue;
         }
 
-        free(line);
+        int argc = 0;
+
+        while (tokens[argc] != NULL)
+        {
+            argc++;
+        }
+
+        if (strcmp(tokens[0], "exit") == 0)
+        {
+            printf("Universe Destroyed :)\n");
+
+            free_tokens(tokens);
+            break;
+        }
+
+        dispatch_command(argc, tokens);
+
+        free_tokens(tokens);
     }
+
+    free(line);
 }
