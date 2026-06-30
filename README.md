@@ -299,6 +299,34 @@ The internal architecture uses modular headers to structure components:
 
 ---
 
+## Supported Commands & Flags
+
+### Built-in Commands
+*   `cd` - Change process working directory.
+*   `pwd` - Print absolute path of current working directory.
+*   `echo` - Print arguments to standard output.
+*   `clear` - Clear the terminal screen.
+*   `exit` - Terminate the shell.
+
+### Custom External Commands (Located in `./commands/`)
+*   `ls`: Lists directory contents.
+    *   `-a`: Include hidden files (starting with `.`).
+    *   `-l`: Display file types (`DIR` / `FILE`).
+*   `cat`: Concatenates files and prints on standard output.
+    *   `-n`: Number all output lines.
+    *   `-E`: Display `$` at the end of each line.
+*   `date`: Print the system date and time.
+    *   `-u`: Print UTC time.
+    *   `-y`: Print only the current year.
+*   `mkdir`: Make directories.
+    *   `-v`: Verbose mode (prints confirmation message).
+    *   `-m`: Set secure permissions (defaults to `0700` with this flag).
+*   `rm`: Remove files or directories.
+    *   `-i`: Interactive mode (prompts for `y/n` before removal).
+    *   `-v`: Verbose mode (explains what was removed).
+
+---
+
 ## Security Model & Corner Case Defense
 
 ### Process Isolation & Sandbox Boundaries
@@ -506,21 +534,22 @@ We verified thread-based execution by monitoring thread behavior:
 - **`pthread_join()`**: Verified that the main thread waits for the worker thread to exit, preventing resource leaks.
 
 ### 3. Verification of Core Edge Cases
+
 The codebase has been verified against the following edge cases:
 
 | Action | Target Command | Input Payload | Expected Output | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| ** cd Null Check** | cd | `cd` | `cd: missing operand` | **PASSED** |
-| ** cd Argument Overrun** | cd | `cd dir1 dir2` | `cd: too many arguments` | **PASSED** |
-| ** cd Nonexistent Directory** | cd | `cd /invalid_path` | `cd: No such file or directory` | **PASSED** |
-| ** pwd Argument Overrun** | pwd | `pwd extra_arg` | `pwd: too many arguments` | **PASSED** |
-| ** cat Null Check** | cat | `cat` | `Usage: cat <file>` | **PASSED** |
-| ** cat Nonexistent File** | cat | `cat missing.txt` | `open: No such file or directory` | **PASSED** |
-| ** rm Null Check** | rm | `rm` | `Usage: rm <file>` | **PASSED** |
-| ** rm Nonexistent File** | rm | `rm missing.txt` | `rm: No such file or directory` | **PASSED** |
-| ** mkdir Null Check** | mkdir | `mkdir` | `Usage: mkdir <directory>` | **PASSED** |
-| ** Argument Bound Check** | any external | `ls arg1 arg2 arg3` | `Too many arguments (max 2 supported)` | **PASSED** |
-| ** Command Found Validation** | invalid cmd | `some_fake_cmd` | `shellx: command not found: some_fake_cmd` | **PASSED** |
+| **cd Null Check** | `cd` | `cd` | `cd: missing operand` | PASSED |
+| **cd Argument Overrun** | `cd` | `cd dir1 dir2` | `cd: too many arguments` | PASSED |
+| **Invalid Option Parsing** | `any external` | `date -x` | `date: invalid option '-x'` | PASSED |
+| **cat Missing Operand** | `cat` | `cat` | `cat: missing filename` | PASSED |
+| **cat Nonexistent File** | `cat` | `cat missing.txt` | `cat: cannot open file: No such file or directory` | PASSED |
+| **rm Missing Operand** | `rm` | `rm` | `rm: missing operand` | PASSED |
+| **rm Directory Protection** | `rm` | `rm test_dir` | `rm: cannot remove: Operation not permitted` | PASSED |
+| **mkdir Missing Operand** | `mkdir` | `mkdir` | `mkdir: missing operand` | PASSED |
+| **mkdir Collision Avoidance** | `mkdir` | `mkdir existing_dir` | `mkdir: cannot create directory: File exists` | PASSED |
+| **Argument Bound Check** | `any external` | `ls arg1 arg2 arg3` | `Too many arguments (max 2 supported)` | PASSED |
+| **Command Found Validation** | `invalid cmd` | `fake_cmd` | `shellx: command not found: fake_cmd` | PASSED |
 
 ---
 
