@@ -4,6 +4,7 @@
 
 void builtin_pwd(int argc, char *argv[])
 {
+    (void)argv; // Suppress unused parameter warning
     if (argc > 1)
     {
         printf("pwd: too many arguments\n");

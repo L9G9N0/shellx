@@ -1,0 +1,10 @@
+shellx
+*.o
+*.dSYM
+.vscode/
+
+commands/ls
+commands/cat
+commands/date
+commands/mkdir
+commands/rm
