@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <limits.h>
-
+#include <stdlib.h>
 void builtin_pwd(int argc, char *argv[])
 {
     (void)argv; // Suppress unused parameter warning
@@ -35,7 +35,15 @@ void builtin_echo(int argc, char *argv[])
 
     printf("\n");
 }
+void builtin_clear(void)
+{
+    int status = system("clear");
 
+    if (status == -1)
+    {
+        perror("clear");
+    }
+}
 int builtin_cd(int argc, char *argv[])
 {
     if (argc == 1)

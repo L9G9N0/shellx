@@ -36,7 +36,12 @@ void dispatch_command(int argc, char **tokens) {
     } else if (strcmp(tokens[0], "cd") == 0) {
         builtin_cd(argc, tokens);
         return;
-    }
+    }else if (strcmp(tokens[0], "clear") == 0)
+{
+    builtin_clear();
+    return;
+}
+    
 
     // 3. External command check (after removing &t)
     if (!is_external_command(tokens[0])) {
